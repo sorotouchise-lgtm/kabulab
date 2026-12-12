@@ -125,7 +125,8 @@ h3{font-size:1.1em}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .sheet{background:var(--panel);border:1px solid var(--accent);border-radius:18px;padding:20px;width:min(640px,100%);max-height:88vh;overflow:auto}
 .gl{border-bottom:1px solid var(--line);padding:8px 0}
-.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:var(--panel);border:2px solid var(--accent);padding:14px 22px;border-radius:16px;z-index:30;max-width:88vw;width:max-content;font-size:1.15em;font-weight:700;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:none}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);border:3px solid var(--accent);padding:20px 28px;border-radius:18px;z-index:30;max-width:90vw;width:max-content;font-size:1.45em;font-weight:800;line-height:1.5;text-align:center;box-shadow:0 12px 44px rgba(0,0,0,.5);pointer-events:none}
+.toast.top{top:12px;transform:translate(-50%,0);font-size:1.2em;padding:12px 20px}
 .toast.good{border-color:var(--good)}
 .toast.bad{border-color:var(--bad)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -478,6 +479,7 @@ function advance(n){
   saveG();
   if(G.finished){UI.view='result';render();return;}
   render();
+  showToast('📅 '+G.month+'か月め（'+yearOf(G.month)+'年目）になりました','top',2600);
   if(all.length)showSummary(all);
 }
 function checkBadges(){
@@ -502,7 +504,7 @@ function buy(id){
   G.buys+=1;
   UI.tipMsg=INFO[id].name+'を'+n+'株買ったよ！ 値動きをみまもってみよう。';
   checkBadges();saveG();render();
-  showToast('🛒 '+INFO[id].name+'を'+n+'株、'+yen(cost)+'で買いました！','good',2600);
+  showToast('🛒 '+INFO[id].name+'を'+n+'株、'+yen(cost)+'で買いました！','good',3800);
 }
 function sell(id){
   if(!G||!id)return;
@@ -514,7 +516,7 @@ function sell(id){
   if(h.n<=0)delete G.hold[id];
   UI.tipMsg=INFO[id].name+'を'+n+'株売ったよ。'+(pl>=0?'もうけ '+yen(pl)+'！':'損 '+yen(-pl)+'…。次にいかそう。');
   checkBadges();saveG();render();
-  showToast('💴 '+INFO[id].name+'を'+n+'株、'+yen(got)+'で売りました！<br>'+(pl>=0?'もうけ '+sgnYen(pl):'損 '+yen(pl)),pl>=0?'good':'bad',2600);
+  showToast('💴 '+INFO[id].name+'を'+n+'株、'+yen(got)+'で売りました！<br>'+(pl>=0?'もうけ '+sgnYen(pl):'損 '+yen(pl)),pl>=0?'good':'bad',3800);
 }
 function toggleFav(id){
   const i=G.fav.indexOf(id);
@@ -728,7 +730,7 @@ function newsTopHtml(){
   const m=G.month;
   const now=G.news.filter(n=>n.m===m);
   const prev=G.news.filter(n=>n.kind==='event'&&n.m===m-1);
-  let h='<details class="card newsTop" open><summary><b>📰 今月のニュース（'+(m===0?'はじまり':m+'か月め')+'）</b></summary>';
+  let h='<div class="card newsTop"><div class="newsHead"><b>📰 今月のニュース（'+(m===0?'はじまり':m+'か月め')+'）</b></div>';
   h+='<div class="small">株価は毎月、少しずつランダムに動きます。ニュースの影響は、その動きに上乗せされます。</div>';
   if(m===0) h+='<p class="small">次の月へ進むと、ニュースが届くよ。</p>';
   else if(!now.length) h+='<p class="small">今月は大きなニュースはなかったよ。</p>';
@@ -737,7 +739,7 @@ function newsTopHtml(){
     h+='<h4>🔁 先月のニュースは、今月の株価にどう効いた？</h4>';
     prev.forEach(n=>{h+=followHtml(n);});
   }
-  return h+'</details>';
+  return h+'</div>';
 }
 function gameHtml(){
   const g=G,tot=total(g),diff=tot-g.lastTotal,yr=yearOf(g.month);
