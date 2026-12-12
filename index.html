@@ -424,19 +424,23 @@ function stepMonth(g){
   for(const sc of g.sched.filter(x=>x.month===g.month)){
     const ev=EVENTS.find(e=>e.id===sc.id);
     let text=ev.text;
+    const aff=[],dr=[];
     for(const e of ev.eff){
       if(e.s==='random'){
         const pid=pick(g.pool),c=g.co[pid];
         c.price=Math.max(10,Math.round(c.price*(1+e.shock)));
         text=text.replace('[会社]',INFO[pid].name);
+        aff.push({id:pid,pct:Math.round(e.shock*100),p:c.price});
       }else{
         for(const id in g.co){
-          if(e.shock&&scopeHit(e.s,INFO[id].tags)){const c=g.co[id];c.price=Math.max(10,Math.round(c.price*(1+e.shock)));}
+          if(e.shock&&scopeHit(e.s,INFO[id].tags)){const c=g.co[id];c.price=Math.max(10,Math.round(c.price*(1+e.shock)));aff.push({id:id,pct:Math.round(e.shock*100),p:c.price});}
         }
-        if(e.d&&e.m)g.eff.push({s:e.s,d:e.d,left:e.m});
+        if(e.d&&e.m){g.eff.push({s:e.s,d:e.d,left:e.m});dr.push({name:scopeName(e.s),d:+(e.d*100).toFixed(2),end:g.month+e.m});}
       }
     }
-    const item={m:g.month,icon:ev.icon,title:ev.title,text:text,mood:ev.mood,kind:'event'};
+    aff.sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct));
+    aff.splice(8);
+    const item={m:g.month,icon:ev.icon,title:ev.title,text:text,mood:ev.mood,kind:'event',aff:aff,dr:dr};
     g.news.push(item);news.push(item);g.banner=item;
   }
   // 上場（6か月ごとに、予備から1社がプールへ）
@@ -683,6 +687,47 @@ function resultHtml(){
     '<div class="menu"><button class="primary big" data-a="replay">もう一回（同じ'+g.years+'年コース）</button><button data-a="newgame">年数をえらびなおす</button><button data-a="result-title">タイトルへ</button></div>'+
     '</div>';
 }
+const SCOPE_NAME={all:'すべての会社',life:'生活に身近な会社',health:'医療の会社',travel:'旅行・航空の会社',tech:'IT・半導体などの会社',energy:'エネルギーの会社',money:'銀行・保険の会社',real:'不動産の会社',build:'建設の会社',infra:'インフラの会社',agri:'農業の会社',food:'食品の会社',daily:'日用品の会社',export:'海外に売る会社',game:'ゲームの会社',space:'宇宙の会社',renew:'再エネの会社',care:'介護の会社'};
+function scopeName(s){return SCOPE_NAME[s]||s;}
+function pctTxt(v){return (v>=0?'+':'')+v.toFixed(1)+'%';}
+// ニュース1件の表示（影響・その後の動き・続いている影響つき）
+function newsItemHtml(n){
+  const aff=n.aff||[];
+  let h='<div class="news '+n.mood+'"><small>'+n.m+'か月め</small><div><b>'+n.icon+' '+n.title+'</b></div><div>'+n.text+'</div>';
+  if(aff.length){
+    h+='<div class="small">📉📈 株価への影響：'+aff.slice(0,4).map(a=>INFO[a.id].name+' '+pctTxt(a.pct)).join('、')+(aff.length>4?' ほか':'')+'</div>';
+    const ch=aff.map(a=>(G.co[a.id].price/a.p-1)*100);
+    const avg=ch.reduce((s,x)=>s+x,0)/ch.length;
+    h+='<div class="small">ニュースのあと、今の株価は平均 <b class="num '+(avg>=0?'good':'bad')+'">'+pctTxt(avg)+'</b></div>';
+  }
+  const dr=(n.dr||[]).filter(d=>d.end>G.month);
+  if(dr.length) h+='<div class="small">続く影響：'+dr.map(d=>d.name+'に毎月'+pctTxt(d.d)+'（あと'+(d.end-G.month)+'か月）').join('／')+'</div>';
+  return h+'</div>';
+}
+// 前月のニュースが、今月の株価にどう効いたか
+function followHtml(n){
+  const aff=n.aff||[];
+  if(!aff.length) return '';
+  const ch=aff.map(a=>chgPct(a.id));
+  const avg=ch.reduce((s,x)=>s+x,0)/ch.length;
+  return '<div class="news '+(avg>=0?'good':'bad')+'"><small>'+n.m+'か月め のニュース</small><div><b>'+n.icon+' '+n.title+'</b></div><div class="small">今月の値動き（主な会社の平均）：<b class="num '+(avg>=0?'good':'bad')+'">'+pctTxt(avg)+'</b></div><div class="small">'+aff.slice(0,3).map(a=>INFO[a.id].name+' '+pctTxt(chgPct(a.id))).join('、')+'</div></div>';
+}
+// 画面の一番上：今月のニュースと、先月のニュースの影響
+function newsTopHtml(){
+  const m=G.month;
+  const now=G.news.filter(n=>n.m===m);
+  const prev=G.news.filter(n=>n.kind==='event'&&n.m===m-1);
+  let h='<details class="card newsTop" open><summary><b>📰 今月のニュース（'+(m===0?'はじまり':m+'か月め')+'）</b></summary>';
+  h+='<div class="small">株価は毎月、少しずつランダムに動きます。ニュースの影響は、その動きに上乗せされます。</div>';
+  if(m===0) h+='<p class="small">次の月へ進むと、ニュースが届くよ。</p>';
+  else if(!now.length) h+='<p class="small">今月は大きなニュースはなかったよ。</p>';
+  now.forEach(n=>{h+=newsItemHtml(n);});
+  if(prev.length){
+    h+='<h4>🔁 先月のニュースは、今月の株価にどう効いた？</h4>';
+    prev.forEach(n=>{h+=followHtml(n);});
+  }
+  return h+'</details>';
+}
 function gameHtml(){
   const g=G,tot=total(g),diff=tot-g.lastTotal,yr=yearOf(g.month);
   const tabs=[['market','今月の6社'],['hold','もちもの'],['fav','お気に入り'],['pool','会社プール'],['news','ニュース'],['badge','バッジ']];
@@ -702,7 +747,7 @@ function gameHtml(){
       (canSearch?'<div class="btnrow"><button class="primary" data-a="search">予備の会社をさがして、プールに入れる</button></div>':'<div class="small">さがすには、バッジを3つ集めて、3か月たつ必要があるよ（いまバッジ '+g.badges.length+'つ）</div>')+'</div>';
   }else if(UI.tab==='news'){
     const ns=g.news.slice().reverse().slice(0,120);
-    list='<div class="list">'+(ns.length?ns.map(n=>'<div class="news '+n.mood+'"><small>'+n.m+'か月め</small><div><b>'+n.icon+' '+n.title+'</b></div><div class="small">'+n.text+'</div></div>').join(''):'<div class="card soft">まだニュースはないよ。次の月へ進もう！</div>')+'</div>';
+    list='<div class="list">'+(ns.length?ns.map(newsItemHtml).join(''):'<div class="card soft">まだニュースはないよ。次の月へ進もう！</div>')+'</div>';
   }else{
     list='<div class="small">'+g.badges.length+' / '+BADGES.length+' こ ゲット</div><div class="badge-grid">'+BADGES.map(b=>{const ok=g.badges.includes(b.id);return '<div class="card bd'+(ok?'':' lock')+'"><div class="bi2">'+(ok?b.icon:'🔒')+'</div><b>'+(ok?b.name:'？？？')+'</b><div class="small">'+(ok?b.desc:'ひみつ')+'</div></div>';}).join('')+'</div>';
   }
@@ -717,7 +762,7 @@ function gameHtml(){
     '</header>'+
     bannerHtml()+
     '<main class="main">'+
-      '<section class="col"><nav class="tabs">'+tabBtns+'</nav>'+list+'</section>'+
+      '<section class="col">'+newsTopHtml()+'<nav class="tabs">'+tabBtns+'</nav>'+list+'</section>'+
       '<section class="col">'+helperHtml()+(UI.sel&&INFO[UI.sel]?detailHtml(UI.sel):overviewHtml())+'</section>'+
     '</main>'+
     '<footer class="bar">'+
