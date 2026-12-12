@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>カブラボ｜100万円からはじめる株ゲーム</title>
+<meta name="claude:search" content="100万円の仮想のお金で株を売り買いして、1年から20年の期間で資産を競う小学生向けの株の練習ゲーム。チップという案内役が、決算の見方や用語を説明する。白い画面とダーク画面を選べる。株式投資シミュレーション、お金の勉強ゲームとも呼ばれる。">
+<style>
+body.dark{--bg:#080d1b;--panel:#101a2f;--panel2:#172440;--line:#2a3d66;--text:#e9f1ff;--sub:#9db3dc;--accent:#36e4ff;--accent2:#b8ff5e;--good:#3cf0a2;--bad:#ff5d7d;--warn:#ffcb4d;--chip:#0c2246;--btn:#36e4ff;--btntext:#04111f;--grid:rgba(54,228,255,.07)}
+body.light{--bg:#f1f5fc;--panel:#ffffff;--panel2:#eaf1fb;--line:#cfdbee;--text:#13203c;--sub:#55688e;--accent:#0863f0;--accent2:#00a57c;--good:#07935a;--bad:#d1304a;--warn:#b57500;--chip:#e5eeff;--btn:#0863f0;--btntext:#ffffff;--grid:rgba(8,99,240,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.55em 1em;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(1.06)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button.primary{background:var(--btn);color:var(--btntext);border-color:transparent;font-weight:700}
+button.buy{background:var(--good);color:#04121f;border-color:transparent;font-weight:700}
+button.sell{background:var(--bad);color:#fff;border-color:transparent;font-weight:700}
+button.big{font-size:1.1em;min-height:52px;padding:.6em 1.3em}
+ruby rt{font-size:.55em;color:var(--sub)}
+.num{font-family:"SF Mono",Menlo,Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.small{font-size:.85em;color:var(--sub)}
+.grow{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.soft{background:var(--panel2)}
+h1,h2,h3{margin:.3em 0}
+h2{font-size:1.4em}
+h3{font-size:1.1em}
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;position:relative}
+.topRight{position:absolute;top:14px;right:14px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:640px}
+.logo{font-size:3.4em;letter-spacing:.14em;color:var(--accent);text-shadow:0 0 22px var(--accent);margin:4px 0}
+.catch{font-size:1.3em;font-weight:700;margin:4px 0}
+.menu{display:flex;flex-direction:column;gap:12px;width:min(440px,90vw)}
+.menu button{min-height:54px}
+.btnrow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.btnrow2{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow2 button{flex:1}
+.chip{filter:drop-shadow(0 0 12px var(--accent));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.years{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:12px;width:min(640px,92vw)}
+.yearCard{text-align:left;padding:14px 16px;min-height:90px;display:flex;flex-direction:column;gap:4px}
+.yearCard.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.ybig{font-size:1.6em;color:var(--accent)}
+.tutCard{width:min(720px,92vw);display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px}
+.tutBody{font-size:1.15em;margin:4px 0}
+.dots{display:flex;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.dot.on{background:var(--accent)}
+.skip{background:transparent;border:none;color:var(--sub);text-decoration:underline}
+.gw{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.ttl{font-weight:800;letter-spacing:.1em;color:var(--accent)}
+.pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 14px}
+.banner{display:flex;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.banner .bi{font-size:1.6em}
+.banner.good{box-shadow:inset 4px 0 0 var(--good)}
+.banner.bad{box-shadow:inset 4px 0 0 var(--bad)}
+.banner.neutral{box-shadow:inset 4px 0 0 var(--warn)}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,38%) 1fr;gap:12px;padding:12px}
+.col{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs button{white-space:nowrap;font-size:.95em;min-height:40px}
+.tabs button.on{background:var(--accent);color:var(--btntext);border-color:transparent;font-weight:700}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px}
+.row.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.row .ico{font-size:1.7em;width:36px;text-align:center}
+.row .nm{flex:1;display:flex;flex-direction:column;min-width:0}
+.row .nm small{color:var(--sub);font-size:.85em}
+.row .pr{display:flex;flex-direction:column;align-items:flex-end}
+.heart{color:#ff6fa6}
+.helper{display:flex;gap:12px;align-items:center}
+.bubble{flex:1;background:var(--chip);border:1px solid var(--accent);border-radius:14px;padding:10px 14px}
+.dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bigIco{font-size:2.4em}
+.detail h2{margin:0}
+.bigPrice{font-size:2.2em;font-weight:800}
+.priceRow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.spark{width:100%;height:130px;display:block;background:var(--panel2);border-radius:12px}
+.holdBox{background:var(--panel2);border-radius:12px;padding:8px 12px}
+.trade{display:flex;flex-direction:column;gap:10px}
+.tradeHead{display:flex;justify-content:space-between;align-items:center}
+.bigN{font-size:1.8em;font-weight:800}
+.stepper{display:flex;gap:6px;flex-wrap:wrap}
+.stepper button{flex:1;min-width:56px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid3>div{background:var(--panel2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column}
+.checks{padding-left:1.3em}
+.judge{background:var(--panel2);border-radius:10px;padding:8px 12px;font-weight:700}
+.past{width:100%;border-collapse:collapse;font-size:.92em;margin-top:8px}
+.past td,.past th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.news{border-left:4px solid var(--line);padding:8px 12px;background:var(--panel2);border-radius:10px}
+.news.good{border-color:var(--good)}
+.news.bad{border-color:var(--bad)}
+.news.neutral{border-color:var(--warn)}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line)}
+.stat{display:flex;flex-direction:column;min-width:110px}
+.stat small{color:var(--sub)}
+.stat b{font-size:1.25em}
+.stat.hi b{font-size:1.9em;color:var(--accent)}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.bd{text-align:center}
+.bi2{font-size:2.2em}
+.lock{opacity:.55}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.resultWrap{justify-content:flex-start;padding-top:28px}
+.resultBig{text-align:center;width:min(560px,92vw)}
+.bigNum{font-size:2.8em;font-weight:800;color:var(--accent)}
+.cmp{width:100%;border-collapse:collapse}
+.cmp td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:left}
+.cmp td:last-child{text-align:right;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.sheet{background:var(--panel);border:1px solid var(--accent);border-radius:18px;padding:20px;width:min(640px,100%);max-height:88vh;overflow:auto}
+.gl{border-bottom:1px solid var(--line);padding:8px 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);padding:10px 18px;border-radius:12px;z-index:30;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+@media (max-width:820px){.main{grid-template-columns:1fr}.col{overflow:visible}.gw{height:auto;min-height:100vh}}
+</style>
+</head>
+<body class="dark">
+<div id="app"></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script>
+'use strict';
+/* ========== データ ========== */
+const START=1000000;
+const KEY_G='kabulab-game-v1';
+const KEY_S='kabulab-settings-v1';
+
+// 会社（すべて架空の会社です）
+const COS=[
+{id:'food',name:'たいよう食品',icon:'🍙',sector:'食品',tags:['life','food'],what:'おにぎりやお弁当の食材をつくり、コンビニやスーパーに届けている会社。毎日食べるものなので、景気が悪くても売れやすい。',base:2400,vol:0.035,growth:4,yieldPct:2.5,margin:9,rev:6000},
+{id:'med',name:'ミライ製薬',icon:'💊',sector:'医療',tags:['life','health'],what:'病気をなおすくすりを研究して売っている会社。新しいくすりが認められると、株価が大きく上がることも。',base:5200,vol:0.06,growth:8,yieldPct:1,margin:14,rev:4200},
+{id:'net',name:'ひかりネット',icon:'📡',sector:'通信',tags:['life','tech'],what:'家やスマホのインターネット回線を届けている会社。毎月の利用料が入るので、もうけが安定しやすい。',base:1800,vol:0.04,growth:3,yieldPct:3.5,margin:12,rev:9000},
+{id:'car',name:'ハヤテ自動車',icon:'🚗',sector:'自動車',tags:['export','car'],what:'車をつくって世界中に売っている会社。円やお金の動き（為替）に影響されやすい。',base:3100,vol:0.05,growth:3,yieldPct:3,margin:7,rev:15000},
+{id:'solar',name:'ソーラーリンク',icon:'☀️',sector:'再生エネルギー',tags:['energy','renew'],what:'太陽の光で電気をつくる設備をつくる会社。伸びしろは大きいけれど、まだもうけは少なめ。',base:900,vol:0.09,growth:12,yieldPct:0.5,margin:6,rev:1200},
+{id:'travel',name:'スカイツーリズム',icon:'🌏',sector:'観光',tags:['travel'],what:'旅行のツアーを売る会社。人が旅に出るほどもうかるけれど、感染症や天気の影響を受けやすい。',base:1500,vol:0.08,growth:6,yieldPct:0,margin:5,rev:2600},
+{id:'game',name:'ゲームスタジオ・ネオ',icon:'🎮',sector:'ゲーム',tags:['tech','game'],what:'人気のゲームソフトをつくっている会社。ヒット作が出ると、一気に伸びることがある。',base:4300,vol:0.08,growth:9,yieldPct:1.2,margin:18,rev:2000},
+{id:'robot',name:'ロボティクス・ゼロ',icon:'🤖',sector:'ロボット',tags:['tech','robot'],what:'工場で働くロボットをつくる会社。人手不足の解決策として注目されている。',base:6800,vol:0.08,growth:11,yieldPct:0.8,margin:13,rev:3200},
+{id:'realty',name:'ゆめ不動産',icon:'🏠',sector:'不動産',tags:['real'],what:'マンションや店をたてて貸している会社。金利が上がると、借りる人が減って苦しくなりやすい。',base:1200,vol:0.04,growth:2,yieldPct:4,margin:10,rev:5000},
+{id:'bank',name:'まちの銀行',icon:'🏦',sector:'金融',tags:['money'],what:'お金をあずかり、お金を貸している会社。金利が上がると、もうけが増えやすい。',base:650,vol:0.04,growth:2.5,yieldPct:3.8,margin:20,rev:8000},
+{id:'retail',name:'はなまる小売',icon:'🛒',sector:'小売',tags:['life','daily'],what:'スーパーや雑貨店を全国にもつ会社。毎日の買い物で、お客さんが来てくれる。',base:2100,vol:0.03,growth:3,yieldPct:2,margin:5,rev:12000},
+{id:'oil',name:'エネルギー日本',icon:'🛢️',sector:'エネルギー',tags:['energy'],what:'石油やガスなど、燃料を売る会社。戦争や資源の値段で、株価が大きく動く。',base:980,vol:0.06,growth:1,yieldPct:4.5,margin:8,rev:18000},
+{id:'farm',name:'みどり農園',icon:'🥬',sector:'農業',tags:['agri','food'],what:'野菜やくだものを育てて売る会社。天気が悪いと、大きく影響を受ける。',base:750,vol:0.05,growth:4,yieldPct:1.5,margin:6,rev:900},
+{id:'edu',name:'つぼみ教育',icon:'📚',sector:'教育',tags:['life'],what:'塾や子ども向けの教材をつくっている会社。',base:3600,vol:0.03,growth:5,yieldPct:2.2,margin:11,rev:2400},
+{id:'elec',name:'あおぞら電機',icon:'💡',sector:'電機',tags:['export','tech'],what:'家電や照明をつくる会社。世界にも売っているので、為替の影響を受けやすい。',base:4100,vol:0.05,growth:4,yieldPct:2.8,margin:8,rev:11000},
+{id:'space',name:'アストロ宇宙',icon:'🚀',sector:'宇宙',tags:['tech','space'],what:'ロケットや人工衛星をつくる会社。夢は大きいけれど、まだもうけは少ない。',base:2700,vol:0.12,growth:14,yieldPct:0,margin:3,rev:800},
+{id:'cosme',name:'きらら化粧品',icon:'💄',sector:'日用品',tags:['life','daily'],what:'くちべにやスキンケア商品をつくる会社。流行に合うと、よく売れる。',base:3300,vol:0.05,growth:5,yieldPct:2.4,margin:13,rev:2800},
+{id:'water',name:'ウォーター水道工業',icon:'🚰',sector:'インフラ',tags:['infra','life'],what:'水道管や、水を送る設備をつくる会社。地震のあとは工事の仕事が増える。',base:1600,vol:0.025,growth:2,yieldPct:3.3,margin:9,rev:3500},
+{id:'chip',name:'フューチャー半導体',icon:'🔲',sector:'半導体',tags:['export','tech'],what:'パソコンやスマホに入る、小さな部品（半導体）をつくる会社。AIブームで注目されている。',base:8900,vol:0.09,growth:13,yieldPct:0.6,margin:22,rev:7000},
+{id:'logi',name:'ホシノ物流',icon:'📦',sector:'物流',tags:['infra','travel'],what:'荷物を運ぶトラックや倉庫の会社。ネット通販が増えると、仕事も増える。',base:1950,vol:0.04,growth:4,yieldPct:2.6,margin:5,rev:6500},
+{id:'build',name:'もりの建設',icon:'🏗️',sector:'建設',tags:['real','build'],what:'ビルや道路をつくる会社。国の政策で、仕事の量が大きく変わる。',base:2500,vol:0.05,growth:2,yieldPct:3.2,margin:6,rev:7500},
+{id:'media',name:'ことのは出版',icon:'📰',sector:'出版',tags:['media'],what:'本や雑誌をつくる会社。紙の本が売れにくくなり、苦しい時期が続いている。',base:520,vol:0.06,growth:-1,yieldPct:1,margin:4,rev:1500},
+{id:'pet',name:'ペットフレンズ',icon:'🐶',sector:'ペット',tags:['life'],what:'ペット用のえさやグッズを売る会社。ペットを飼う人が増えると、よく売れる。',base:1300,vol:0.05,growth:6,yieldPct:1.4,margin:9,rev:1100},
+{id:'ship',name:'ブルーオーシャン海運',icon:'🚢',sector:'海運',tags:['energy','travel'],what:'大きな船で、世界中の荷物や燃料を運ぶ会社。運賃が上がったり下がったりして、もうけも大きくゆれる。',base:2200,vol:0.08,growth:1,yieldPct:5,margin:7,rev:5200},
+{id:'cafe',name:'カフェ・ハーモニー',icon:'☕',sector:'外食',tags:['travel','food'],what:'カフェや定食店をチェーンで出している会社。外出が増えると、お客さんも増える。',base:1100,vol:0.05,growth:4,yieldPct:1.9,margin:6,rev:1900},
+{id:'cloud',name:'クラウドワークス',icon:'☁️',sector:'IT',tags:['tech'],what:'会社むけのデータ保存やソフトを、インターネットで売る会社。',base:5600,vol:0.07,growth:10,yieldPct:0.9,margin:16,rev:2900},
+{id:'care',name:'ひだまり介護',icon:'🧓',sector:'介護',tags:['life','care'],what:'お年よりの介護サービスを行う会社。社会で必要とされ続ける仕事。',base:1750,vol:0.03,growth:5,yieldPct:1.7,margin:5,rev:1600},
+{id:'mater',name:'ナノテク材料',icon:'🧪',sector:'素材',tags:['export','energy'],what:'車や電池に使う、特別な材料をつくる会社。',base:3900,vol:0.06,growth:6,yieldPct:2.1,margin:10,rev:3000},
+{id:'air',name:'ネクスト・エアライン',icon:'🛫',sector:'航空',tags:['travel'],what:'飛行機で人を運ぶ会社。燃料の値段や感染症の影響を大きく受ける。',base:1400,vol:0.09,growth:3,yieldPct:0.5,margin:4,rev:9500},
+{id:'insure',name:'ハートフル保険',icon:'🛡️',sector:'保険',tags:['money','life'],what:'けがや病気、事故にそなえる保険を売る会社。安定してもうけを出しやすい。',base:2900,vol:0.03,growth:3,yieldPct:3.6,margin:8,rev:8800},
+{id:'rail',name:'ぼうけん鉄道',icon:'🚃',sector:'鉄道',tags:['infra','travel'],what:'電車やバスを走らせる会社。通勤や通学で、お客さんが毎日来てくれる。',base:2050,vol:0.03,growth:2,yieldPct:3,margin:9,rev:7200}
+];
+const INFO=Object.fromEntries(COS.map(c=>[c.id,c]));
+
+// 出来事（実際にあったような種類の出来事を、架空の形で入れています）
+const EVENTS=[
+{id:'virus',icon:'🦠',title:'感染症が広がる',mood:'bad',text:'新しい感染症が世界に広がり、人が旅行や外出をひかえるようになった。旅行・航空の会社は苦しくなり、薬の会社には注目が集まった。',eff:[{s:'travel',shock:-0.18,d:-0.012,m:5},{s:'health',shock:0.07,d:0.012,m:6}]},
+{id:'quake',icon:'🌋',title:'大きな地震',mood:'bad',text:'大きな地震が起きて、工場や建物がこわれた。直す工事が増えて、建設や水道の会社が注目された。',eff:[{s:'real',shock:-0.08,d:-0.01,m:3},{s:'build',shock:0.06,d:0.01,m:6},{s:'infra',shock:0.04},{s:'all',shock:-0.02}]},
+{id:'typhoon',icon:'🌀',title:'大型の台風',mood:'bad',text:'大型の台風で交通がまひし、畑の野菜にも被害が出た。',eff:[{s:'agri',shock:-0.07},{s:'travel',shock:-0.04},{s:'infra',shock:-0.03}]},
+{id:'drought',icon:'🏜️',title:'大干ばつ',mood:'bad',text:'雨がほとんどふらず、干ばつで野菜の値段が上がった。',eff:[{s:'agri',shock:-0.1,d:-0.01,m:4},{s:'food',shock:0.03}]},
+{id:'war',icon:'⚔️',title:'遠い国で戦争',mood:'bad',text:'遠い国で戦争がはじまり、原油などの資源の値段が上がった。世界中のお金の流れが不安定になった。',eff:[{s:'energy',shock:0.12,d:0.005,m:4},{s:'travel',shock:-0.08,d:-0.005,m:4},{s:'all',shock:-0.03}]},
+{id:'finance',icon:'📉',title:'金融不安で急落',mood:'bad',text:'銀行の大きな問題が見つかり、市場がおびえて株価が急落した。',eff:[{s:'all',shock:-0.1},{s:'money',shock:-0.15,d:-0.012,m:3}]},
+{id:'election',icon:'🗳️',title:'政権交代',mood:'neutral',text:'選挙で国のリーダーが変わり、新しい政策がはじまった。公共の工事や、新しい技術の会社に期待が集まった。',eff:[{s:'build',shock:0.04},{s:'tech',shock:0.02},{s:'money',shock:-0.02}]},
+{id:'rates',icon:'🏦',title:'金利が上がる',mood:'neutral',text:'金利が上がり、銀行はもうけやすくなったが、家や土地を買う人は減った。',eff:[{s:'money',shock:0.05},{s:'real',shock:-0.07,d:-0.008,m:4},{s:'build',shock:-0.04}]},
+{id:'ai',icon:'🤖',title:'AIブーム',mood:'good',text:'AIが大きな話題になり、半導体やロボット、ITの会社に注目が集まった。',eff:[{s:'tech',shock:0.1,d:0.01,m:6}]},
+{id:'gamehit',icon:'🎮',title:'新しいゲーム機がヒット',mood:'good',text:'新しいゲーム機が大ヒット。ゲーム会社の株が大きく上がった。',eff:[{s:'game',shock:0.12}]},
+{id:'space',icon:'🛰️',title:'宇宙開発が進む',mood:'good',text:'宇宙開発が進み、ロケットや人工衛星の会社に注目が集まった。',eff:[{s:'space',shock:0.15,d:0.01,m:4}]},
+{id:'renew',icon:'🌱',title:'省エネブーム',mood:'good',text:'地球にやさしいエネルギーを使う流れが広がり、太陽光の会社が伸びた。',eff:[{s:'renew',shock:0.12,d:0.008,m:5},{s:'energy',shock:-0.04}]},
+{id:'event',icon:'🎆',title:'大きなイベント開催',mood:'good',text:'世界的な大きなイベントが開かれ、旅行や外食のお客さんが増えた。',eff:[{s:'travel',shock:0.1,d:0.008,m:6},{s:'real',shock:0.04}]},
+{id:'recovery',icon:'☀️',title:'景気が回復',mood:'good',text:'景気が回復して、買い物や投資をする人が増えた。',eff:[{s:'all',shock:0.04,d:0.005,m:6}]},
+{id:'inflation',icon:'🛒',title:'物価がじわじわ上がる',mood:'neutral',text:'インフレで、食べものや日用品の値段がじわじわ上がった。',eff:[{s:'daily',shock:0.03},{s:'food',shock:0.03},{s:'money',shock:0.01}]},
+{id:'medicine',icon:'💊',title:'新しい薬が認められる',mood:'good',text:'新しい薬が国に認められ、医療の会社の株が上がった。',eff:[{s:'health',shock:0.1,d:0.005,m:3}]},
+{id:'yen',icon:'💱',title:'為替が動く',mood:'neutral',text:'為替が動き、海外に売る会社には向かい風、旅行の会社には追い風になった。',eff:[{s:'export',shock:-0.05,d:-0.004,m:4},{s:'travel',shock:0.03}]},
+{id:'aging',icon:'🧓',title:'高齢化対策がはじまる',mood:'good',text:'お年よりを支える政策がはじまり、介護の仕事が増えそうだと注目された。',eff:[{s:'care',shock:0.08,d:0.006,m:6}]},
+{id:'scandal',icon:'⚠️',title:'不祥事が見つかる',mood:'bad',text:'「[会社]」で不祥事が見つかり、株価が大きく下がった。',eff:[{s:'random',shock:-0.25}]},
+{id:'hit',icon:'🔥',title:'新商品が大ヒット',mood:'good',text:'「[会社]」の新商品が大ヒット！ 株価が大きく上がった。',eff:[{s:'random',shock:0.2}]}
+];
+
+// バッジ（ごほうび）
+const BADGES=[
+{id:'first',icon:'🌱',name:'はじめの一歩',desc:'はじめて株を買った',ok:g=>g.buys>=1},
+{id:'win',icon:'🏅',name:'はじめてのもうけ',desc:'株を売って、もうけが出た',ok:g=>g.wins>=1},
+{id:'report5',icon:'🔍',name:'決算ハンター',desc:'ちがう決算を5回チェックした',ok:g=>g.seen.length>=5},
+{id:'sector5',icon:'🧩',name:'分散の達人',desc:'5つの業種の会社を同時に持った',ok:g=>g.maxSectors>=5},
+{id:'fav3',icon:'💖',name:'お気に入り博士',desc:'お気に入りを3社にした',ok:g=>g.fav.length>=3},
+{id:'div',icon:'🎁',name:'配当ゲット',desc:'配当を合計1万円もらった',ok:g=>g.divTotal>=10000},
+{id:'up20',icon:'📈',name:'じわじわ成長',desc:'総資産が120万円をこえた',ok:g=>g.maxTotal>=1200000},
+{id:'up50',icon:'🚀',name:'ぐんぐん成長',desc:'総資産が150万円をこえた',ok:g=>g.maxTotal>=1500000},
+{id:'hold12',icon:'🌳',name:'じっくり派',desc:'同じ株を1年以上持ち続けた',ok:g=>Object.values(g.hold).some(h=>g.month-h.m>=12)},
+{id:'pinch',icon:'🛟',name:'ピンチをこえた',desc:'資産が大きくへったあと、100万円にもどした',ok:g=>!!g.flags.pinch&&total(g)>=START},
+{id:'list',icon:'🔔',name:'上場ウォッチャー',desc:'新しい上場をむかえた',ok:g=>!!g.flags.listed},
+{id:'finish',icon:'🏁',name:'ゴール！',desc:'期間をさいごまでやりきった',ok:g=>g.finished},
+{id:'long',icon:'🏔️',name:'長距離ランナー',desc:'3年以上のコースをクリアした',ok:g=>g.finished&&g.total>=36}
+];
+
+// 用語集（画面に出てくる難しい言葉は、自動でふりがなが付きます）
+const GLOSS=[
+{w:'株',r:'かぶ',d:'会社のもち主（オーナー）の権利を、小さく分けたもの。ふつうは「株式（かぶしき）」のことを指す。'},
+{w:'株式',r:'かぶしき',d:'会社のもち分を細かく分けた「権利」のこと。株式を買うと、その会社の一部のオーナーになれる。'},
+{w:'株価',r:'かぶか',d:'株1つのねだん。会社の人気や業績、ニュースなどで、このゲームでは毎月少しずつかわる。'},
+{w:'株主',r:'かぶぬし',d:'株式を持っている人のこと。会社のもうけの一部（配当）をもらえることがある。'},
+{w:'銘柄',r:'めいがら',d:'買える会社の名前や種類のこと。「どの銘柄をえらぶか」は、株の大事な考えどころ。'},
+{w:'配当',r:'はいとう',d:'会社がもうけの一部を、株主へのおれいとしてお金で分けてくれること。'},
+{w:'決算',r:'けっさん',d:'会社が3か月ごとに「どれだけ売って、どれだけもうけたか」をまとめて発表すること。会社の通信簿。'},
+{w:'業績',r:'ぎょうせき',d:'会社の成績のこと。売上や利益で見る。業績がよいと、株価も上がりやすい。'},
+{w:'売上',r:'うりあげ',d:'商品やサービスを売って、入ってきたお金の合計。お客さんの多さのめやす。'},
+{w:'利益',r:'りえき',d:'売上から、かかったお金（材料・人のお給料など）をひいて残ったお金。本当のもうけ。'},
+{w:'損失',r:'そんしつ',d:'お金をへらしてしまうこと。株を安く売ると、損失になる。'},
+{w:'赤字',r:'あかじ',d:'利益がマイナスになること。もうけより、かかったお金のほうが多い状態。'},
+{w:'黒字',r:'くろじ',d:'利益がプラスになること。もうけが出ている状態。'},
+{w:'急落',r:'きゅうらく',d:'株価がきゅうに、ガクンと下がること。'},
+{w:'暴落',r:'ぼうらく',d:'株価がものすごく大きく下がること。急落よりも、もっと大きな下がり方。'},
+{w:'分散',r:'ぶんさん',d:'たまごを1つのかごに入れず、いくつかのかごに分けること。ひとつが落ちても、全部はこわれない。'},
+{w:'投資',r:'とうし',d:'将来ふえることを期待して、お金を使うこと。株を買うのも投資のひとつ。'},
+{w:'資産',r:'しさん',d:'持っているお金や株などを、ぜんぶあわせたもの。このゲームでは「総資産」で勝負する。'},
+{w:'現金',r:'げんきん',d:'すぐ使えるお金。株を買うと、現金が株にかわる。'},
+{w:'残高',r:'ざんだか',d:'口座などに、今いくら残っているかの数字。'},
+{w:'保有',r:'ほゆう',d:'持っていること。「保有株」は、今持っている株のこと。'},
+{w:'評価額',r:'ひょうかがく',d:'今の株価で計算した、持っている株の価値。'},
+{w:'前年同期比',r:'ぜんねんどうきび',d:'去年の同じ時期と比べて、何％ふえたか（へったか）を表す数字。プラスなら成長。'},
+{w:'四半期',r:'しはんき',d:'1年を3か月ずつ、4つに分けた期間のこと。決算はこの区切りごとに出る。'},
+{w:'億',r:'おく',d:'とても大きなお金の数え方。1億円は、1万円が1万こ分。'},
+{w:'業種',r:'ぎょうしゅ',d:'会社がどんな仕事をしているかの分類。食品、ゲーム、銀行などがある。'},
+{w:'上場',r:'じょうじょう',d:'会社の株が株式市場に出て、売り買いできるようになること。'},
+{w:'予備',r:'よび',d:'まだ「会社プール」に入っていない会社のこと。さがすと、プールに入れることができる。'},
+{w:'不祥事',r:'ふしょうじ',d:'会社がルールをやぶるなど、よくない出来事のこと。株価が下がりやすい。'},
+{w:'金利',r:'きんり',d:'お金を借りたり預けたりするときの、利息（りそく）の割合。'},
+{w:'利息',r:'りそく',d:'お金を借りたときに払うお礼のお金。預けたときにもらえることもある。'},
+{w:'為替',r:'かわせ',d:'国によってちがうお金どうしの交換のこと。円が高くなると、海外で売る会社には不利になることも。'},
+{w:'景気',r:'けいき',d:'世の中のお金の動きの元気さ。景気がよいと、買い物が増え、会社ももうかりやすい。'},
+{w:'政権',r:'せいけん',d:'国を治めるリーダーたちのこと。選挙で変わることがある。'},
+{w:'政策',r:'せいさく',d:'国が決めて、やっていくこと。お金の使い道や、ルールを決める。'},
+{w:'選挙',r:'せんきょ',d:'国民が代表を選ぶこと。結果で政権が変わることもある。'},
+{w:'感染症',r:'かんせんしょう',d:'ウイルスなどで、人から人へうつる病気のこと。'},
+{w:'干ばつ',r:'かんばつ',d:'雨がふらず、水が足りなくなること。野菜などの値段が上がりやすい。'},
+{w:'台風',r:'たいふう',d:'強い風と雨をともなう、大きな低気圧のこと。'},
+{w:'地震',r:'じしん',d:'地面がゆれる自然のできごと。建物や工場がこわれることもある。'},
+{w:'戦争',r:'せんそう',d:'国どうしが武力でたたかうこと。世界のお金の流れが大きく変わることがある。'},
+{w:'金融',r:'きんゆう',d:'お金を預かったり、貸したり、お金の流れを扱うこと。銀行などがおこなう。'},
+{w:'不安',r:'ふあん',d:'こわい・心配だと感じること。不安が広がると、株が売られやすくなる。'},
+{w:'原油',r:'げんゆ',d:'地面から採れる、燃料のもとになる油のこと。'},
+{w:'資源',r:'しげん',d:'ものを作るのに必要な、地下や自然にある材料のこと。'},
+{w:'介護',r:'かいご',d:'お年よりや、体の不自由な人のお世話をすること。'},
+{w:'不動産',r:'ふどうさん',d:'土地や建物のこと。家や店をたてて貸す会社などがある。'},
+{w:'建設',r:'けんせつ',d:'ビルや道路などを、つくること。'},
+{w:'物流',r:'ぶつりゅう',d:'ものを運んだり、保管したりすること。'},
+{w:'半導体',r:'はんどうたい',d:'パソコンやスマホなどに入っている、小さくて大事な電子部品。'},
+{w:'物価',r:'ぶっか',d:'ものの値段の全体のこと。'},
+{w:'相場',r:'そうば',d:'株や商品などの、売り買いの値段のうごき。'},
+{w:'経済',r:'けいざい',d:'お金やものが作られたり使われたりする仕組み全体。'},
+{w:'値動き',r:'ねうごき',d:'株価などが、上がったり下がったりすること。'},
+{w:'好調',r:'こうちょう',d:'調子がよいこと。'},
+{w:'注意',r:'ちゅうい',d:'気をつけること。'}
+];
+
+// 1.（チュートリアル）チップの説明
+const TUT=[
+{h:'ようこそ！ ぼくは「チップ」',b:'このゲームは、100万円の仮想のお金で株を売り買いして、期間の終わりの「総資産」を見るゲームだよ。本物のお金は動かないから安心してね。'},
+{h:'ゴールはどこ？',b:'いちばんお金がふえた人が勝ち…だけじゃないよ！ 「なぜ上がったのか」「なぜ下がったのか」を考えることが、いちばん大事なゴールだよ。'},
+{h:'株（かぶ）ってなに？',b:'会社のもち分を小さく分けたものが「株式」。株を買うと、その会社の一部のオーナーになれるんだ。株価は、会社の人気や業績、ニュースで毎月かわるよ。'},
+{h:'売り買いのしかた',b:'左の「今月の6社」から会社をえらんで、数を決めて「買う」。持っている株は「売る」こともできるよ。1か月に出てくる会社は6社までだよ。'},
+{h:'決算（けっさん）の見かた',b:'会社は3か月ごとに通信簿（決算）を出すよ。見るポイントは①売上（うりあげ）がふえたか、②利益（りえき）がふえたか、③配当（はいとう）があるか。'},
+{h:'ゲームの進めかた',b:'画面の下には、いつも「現金」と「総資産」がのっているよ。「次の月へ」でゲームがすすむ。期間が終わると結果発表！ 「タイトルへ」にもどるときは、確認が出るから安心してね。'}
+];
+
+/* ========== 小さな道具 ========== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const sgnYen=n=>(n>=0?'+':'')+yen(n);
+const sgn=v=>(v>=0?'+':'')+v.toFixed(1);
+const last=a=>a[a.length-1];
+const RB=new Map(GLOSS.map(x=>[x.w,x.r]));
+const RB_RE=new RegExp([...RB.keys()].sort((a,b)=>b.length-a.length).join('|'),'g');
+// 漢字にふりがなを付ける（画面に出す直前に一度だけ使う）
+const rb=s=>String(s).replace(RB_RE,m=>'<ruby>'+m+'<rt>'+RB.get(m)+'</rt></ruby>');
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function loadJSON(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+let SET=loadJSON(KEY_S,{theme:'dark'});
+let G=loadJSON(KEY_G,null);
+if(G&&G.v!==1)G=null;
+const UI={view:'title',tab:'market',sel:null,qty:10,years:1,tut:0,tutFrom:'title',tipMsg:'',pending:null};
+function saveG(){try{localStorage.setItem(KEY_G,JSON.stringify(G));}catch(e){}}
+function saveSet(){try{localStorage.setItem(KEY_S,JSON.stringify(SET));}catch(e){}}
+
+/* ========== ゲームの計算 ========== */
+function total(g){let t=g.cash;for(const id in g.hold)t+=g.hold[id].n*g.co[id].price;return t;}
+function heldSectors(g){const s=new Set();for(const id in g.hold)s.add(INFO[id].sector);return s.size;}
+function yearOf(m){return Math.ceil(m/12);}
+function qName(m){const r=m%12;return r===3?'第1四半期':r===6?'第2四半期':r===9?'第3四半期':'本決算（年間）';}
+function chgPct(id){const c=G.co[id];const p=c.hist.length>=2?c.hist[c.hist.length-2]:c.start;return (c.price/p-1)*100;}
+function scopeHit(s,tags){return s==='all'||tags.includes(s);}
+function pickOffers(g){return shuffle(g.pool.slice()).slice(0,6);}
+function makeSchedule(n){
+  const list=[];const recent=[];let m=2;
+  while(m<=n){
+    const ev=pick(EVENTS.filter(e=>!recent.includes(e.id)));
+    list.push({month:m,id:ev.id});
+    recent.push(ev.id);if(recent.length>4)recent.shift();
+    m+=2+Math.floor(Math.random()*4);
+  }
+  return list;
+}
+function newGame(years){
+  const n=years*12;
+  const ids=shuffle(COS.map(c=>c.id));
+  const co={};
+  for(const c of COS){const p=Math.round(c.base*(0.85+Math.random()*0.3));co[c.id]={price:p,start:p,hist:[p],q:[],margin:c.margin,rev:c.rev};}
+  const g={v:1,years:years,total:n,month:0,cash:START,hold:{},co:co,pool:ids.slice(0,18),reserve:ids.slice(18),offers:[],fav:[],badges:[],news:[],sched:makeSchedule(n),eff:[],divTotal:0,buys:0,sells:0,wins:0,bestSell:null,seen:[],maxSectors:0,maxTotal:START,hist:[{m:0,total:START}],lastTotal:START,flags:{},lastSearch:-99,finished:false,banner:null};
+  g.offers=pickOffers(g);
+  return g;
+}
+function earnings(g,news){
+  const label=yearOf(g.month)+'年目 '+qName(g.month);
+  for(const id in g.co){
+    const c=g.co[id],I=INFO[id];
+    c.rev*=(1+I.growth/400+0.02*gauss());
+    c.margin=clamp(c.margin+0.8*gauss(),-3,40);
+    const qRev=c.rev/4;
+    const qProfit=qRev*c.margin/100*(1+0.08*gauss());
+    const prev=c.q.length>=4?c.q[c.q.length-4]:null;
+    const yoyP=prev&&Math.abs(prev.profit)>0.05?(qProfit-prev.profit)/Math.abs(prev.profit)*100:null;
+    const yoyR=prev?(qRev-prev.rev)/prev.rev*100:null;
+    const div=qProfit>0?c.price*I.yieldPct/400:0;
+    c.q.push({label:label,rev:+qRev.toFixed(1),profit:+qProfit.toFixed(1),yoyP:yoyP===null?null:+yoyP.toFixed(1),yoyR:yoyR===null?null:+yoyR.toFixed(1),div:+div.toFixed(1)});
+    if(c.q.length>12)c.q.shift();
+    if(yoyP!==null)c.price=Math.max(10,Math.round(c.price*(1+clamp(yoyP/100*0.3,-0.1,0.1))));
+    const h=g.hold[id];
+    if(h){
+      if(div>0){
+        const amt=Math.round(h.n*div);
+        if(amt>0){g.cash+=amt;g.divTotal+=amt;const it={m:g.month,icon:'🎁',title:I.name+'から配当！',text:'1株あたり'+div.toFixed(1)+'円、あわせて'+yen(amt)+'もらえたよ。',mood:'good',kind:'div'};g.news.push(it);news.push(it);}
+      }
+      const judge=yoyP===null?'はじめての決算だよ':(yoyP>=0?'利益が去年より増えた（好調）':'利益が去年より減った（注意）');
+      const it={m:g.month,icon:'📄',title:I.name+'の決算（'+label+'）',text:'売上 '+qRev.toFixed(1)+'億円、利益 '+qProfit.toFixed(1)+'億円。'+judge+'。',mood:yoyP===null?'neutral':(yoyP>=0?'good':'bad'),kind:'report'};
+      g.news.push(it);news.push(it);
+    }
+  }
+}
+// 1か月すすめる
+function stepMonth(g){
+  const news=[];
+  g.lastTotal=total(g);
+  g.month+=1;
+  // 毎月の値動き（成長・できごとの効果・ランダム）
+  for(const id in g.co){
+    const c=g.co[id],I=INFO[id];
+    let d=0;
+    for(const e of g.eff)if(scopeHit(e.s,I.tags))d+=e.d;
+    const r=I.growth/1200+d+I.vol*gauss();
+    c.price=Math.max(10,Math.round(c.price*Math.exp(r)));
+    c.hist.push(c.price);if(c.hist.length>36)c.hist.shift();
+  }
+  g.eff=g.eff.map(e=>({s:e.s,d:e.d,left:e.left-1})).filter(e=>e.left>0);
+  // できごと
+  for(const sc of g.sched.filter(x=>x.month===g.month)){
+    const ev=EVENTS.find(e=>e.id===sc.id);
+    let text=ev.text;
+    for(const e of ev.eff){
+      if(e.s==='random'){
+        const pid=pick(g.pool),c=g.co[pid];
+        c.price=Math.max(10,Math.round(c.price*(1+e.shock)));
+        text=text.replace('[会社]',INFO[pid].name);
+      }else{
+        for(const id in g.co){
+          if(e.shock&&scopeHit(e.s,INFO[id].tags)){const c=g.co[id];c.price=Math.max(10,Math.round(c.price*(1+e.shock)));}
+        }
+        if(e.d&&e.m)g.eff.push({s:e.s,d:e.d,left:e.m});
+      }
+    }
+    const item={m:g.month,icon:ev.icon,title:ev.title,text:text,mood:ev.mood,kind:'event'};
+    g.news.push(item);news.push(item);g.banner=item;
+  }
+  // 上場（6か月ごとに、予備から1社がプールへ）
+  if(g.month%6===0&&g.reserve.length){
+    const id=g.reserve.shift();g.pool.push(id);g.flags.listed=true;
+    const item={m:g.month,icon:'🔔',title:'新しい会社が上場！',text:INFO[id].name+'が株式市場に上場したよ。「会社プール」に仲間入り！',mood:'good',kind:'list'};
+    g.news.push(item);news.push(item);
+  }
+  // 決算（3か月ごと）
+  if(g.month%3===0)earnings(g,news);
+  g.offers=pickOffers(g);
+  const after=total(g);
+  g.hist.push({m:g.month,total:after});
+  if(after>g.maxTotal)g.maxTotal=after;
+  if(after<900000)g.flags.pinch=true;
+  if(g.month>=g.total)g.finished=true;
+  if(g.news.length>300)g.news=g.news.slice(-300);
+  return news;
+}
+function advance(n){
+  if(!G||G.finished)return;
+  const all=[];
+  for(let i=0;i<n&&!G.finished;i++){for(const x of stepMonth(G))all.push(x);}
+  UI.tipMsg='';
+  checkBadges();
+  saveG();
+  if(G.finished){UI.view='result';render();return;}
+  render();
+  if(all.length)showSummary(all);
+}
+function checkBadges(){
+  if(!G)return [];
+  G.maxSectors=Math.max(G.maxSectors,heldSectors(G));
+  const got=[];
+  for(const b of BADGES){if(!G.badges.includes(b.id)&&b.ok(G)){G.badges.push(b.id);got.push(b);}}
+  if(got.length){
+    UI.tipMsg='バッジをゲット！「'+got.map(b=>b.name).join('」「')+'」';
+    showToast('🏅 バッジをゲット！ '+got.map(b=>b.name).join('、'));
+  }
+  return got;
+}
+function buy(id){
+  if(!G||G.finished||!id)return;
+  const c=G.co[id],n=UI.qty,cost=c.price*n;
+  if(!G.offers.includes(id)){UI.tipMsg='この会社は今月の6社に入っていないよ。';return render();}
+  if(cost>G.cash){UI.tipMsg='おかねがたりないよ。数を少しへらしてみよう。';return render();}
+  G.cash-=cost;
+  const h=G.hold[id];
+  if(h){h.avg=(h.avg*h.n+cost)/(h.n+n);h.n+=n;}else G.hold[id]={n:n,avg:c.price,m:G.month};
+  G.buys+=1;
+  UI.tipMsg=INFO[id].name+'を'+n+'株買ったよ！ 値動きをみまもってみよう。';
+  checkBadges();saveG();render();
+}
+function sell(id){
+  if(!G||!id)return;
+  const h=G.hold[id];if(!h)return;
+  const c=G.co[id];const n=Math.min(UI.qty,h.n);if(n<1)return;
+  const got=c.price*n,pl=(c.price-h.avg)*n;
+  G.cash+=got;h.n-=n;G.sells+=1;if(pl>0)G.wins+=1;
+  if(!G.bestSell||pl>G.bestSell.pl)G.bestSell={name:INFO[id].name,pl:Math.round(pl),n:n};
+  if(h.n<=0)delete G.hold[id];
+  UI.tipMsg=INFO[id].name+'を'+n+'株売ったよ。'+(pl>=0?'もうけ '+yen(pl)+'！':'損 '+yen(-pl)+'…。次にいかそう。');
+  checkBadges();saveG();render();
+}
+function toggleFav(id){
+  const i=G.fav.indexOf(id);
+  if(i>=0)G.fav.splice(i,1);else G.fav.push(id);
+  checkBadges();saveG();
+}
+function markSeen(id){
+  const q=G.co[id].q;if(!q.length)return;
+  const k=id+'|'+last(q).label;
+  if(!G.seen.includes(k))G.seen.push(k);
+}
+function searchReserve(){
+  if(!G)return;
+  if(!(G.reserve.length&&G.badges.length>=3&&G.month-G.lastSearch>=3))return;
+  const id=G.reserve.shift();G.pool.push(id);G.lastSearch=G.month;
+  UI.tipMsg='予備の会社「'+INFO[id].name+'」を見つけて、プールに入れたよ！';
+  checkBadges();saveG();
+}
+
+/* ========== 表示の部品 ========== */
+function chipSvg(px){
+  return '<svg class="chip" width="'+px+'" height="'+px+'" viewBox="0 0 120 120" aria-hidden="true">'+
+  '<line x1="60" y1="24" x2="60" y2="10" style="stroke:var(--accent);stroke-width:3"/>'+
+  '<circle cx="60" cy="8" r="5" style="fill:var(--accent2)"/>'+
+  '<rect x="18" y="24" width="84" height="76" rx="20" style="fill:var(--panel2);stroke:var(--accent);stroke-width:3"/>'+
+  '<rect x="30" y="42" width="60" height="32" rx="10" style="fill:var(--bg);stroke:var(--line);stroke-width:1.5"/>'+
+  '<circle class="eye" cx="48" cy="58" r="6" style="fill:var(--accent)"/>'+
+  '<circle class="eye" cx="72" cy="58" r="6" style="fill:var(--accent)"/>'+
+  '<path d="M50 84 Q60 92 70 84" style="fill:none;stroke:var(--accent2);stroke-width:3;stroke-linecap:round"/>'+
+  '<rect x="8" y="54" width="10" height="20" rx="4" style="fill:var(--accent)"/>'+
+  '<rect x="102" y="54" width="10" height="20" rx="4" style="fill:var(--accent)"/>'+
+  '</svg>';
+}
+function spark(arr){
+  const W=520,H=130,P=10;
+  if(arr.length<2)return '<div class="small">まだデータがたまっていないよ</div>';
+  const mn=Math.min(...arr),mx=Math.max(...arr),span=(mx-mn)||1;
+  const pts=arr.map((v,i)=>{const x=P+i*(W-2*P)/(arr.length-1);const y=H-P-(v-mn)/span*(H-2*P);return x.toFixed(1)+','+y.toFixed(1);}).join(' ');
+  const up=arr[arr.length-1]>=arr[0];
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" style="fill:none;stroke:'+(up?'var(--good)':'var(--bad)')+';stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round"/></svg>';
+}
+function rowHtml(id){
+  const I=INFO[id],c=G.co[id],h=G.hold[id],ch=chgPct(id);
+  let sub='<small>'+I.sector+'</small>';
+  if(h){const pl=(c.price-h.avg)*h.n;sub='<small>'+h.n+'株 ・ 損益 <span class="'+(pl>=0?'good':'bad')+' num">'+sgnYen(pl)+'</span></small>';}
+  return '<button class="row'+(UI.sel===id?' on':'')+'" data-a="sel" data-id="'+id+'">'+
+    '<span class="ico">'+I.icon+'</span>'+
+    '<span class="nm"><b>'+I.name+'</b>'+sub+'</span>'+
+    '<span class="pr"><b class="num">'+yen(c.price)+'</b><span class="num '+(ch>=0?'good':'bad')+'">'+sgn(ch)+'%</span></span>'+
+    (G.fav.includes(id)?'<span class="heart">♥</span>':'')+
+    '</button>';
+}
+function reportHtml(id){
+  const q=G.co[id].q;
+  const hint='<div class="card soft"><b>🔍 決算の見かた（3つだけ見よう）</b><ul><li><b>売上</b>：商品がどれだけ売れたか。ふえていれば、お客さんが増えている。</li><li><b>利益</b>：売上から、かかったお金をひいた「本当のもうけ」。いちばん大事！</li><li><b>前年同期比</b>：去年の同じ時期とくらべて何％変わったか。プラスなら成長。</li><li><b>配当</b>：もうけの一部を株主へ分けるおれい。</li></ul><div class="small">※億円は、とても大きなお金の単位だよ。1億円は、1万円が1万こ分。</div></div>';
+  if(!q.length)return '<div class="card soft">まだ決算はないよ。3か月ごとに出るから、まってみよう。</div>'+hint;
+  const r=last(q);
+  const up=r.yoyP===null?null:r.yoyP>=0;
+  const judge=up===null?'はじめての決算。数字をおぼえておこう。':(up?'利益が去年より増えた。好調のサインだね。':'利益が去年より減った。注意のサインだよ。');
+  const pc=v=>v===null?'―':sgn(v)+'%';
+  const past=q.slice(-4).reverse().map(x=>'<tr><td>'+x.label+'</td><td class="num">'+x.rev.toFixed(1)+'億</td><td class="num '+(x.profit>=0?'':'bad')+'">'+x.profit.toFixed(1)+'億</td><td class="num">'+pc(x.yoyP)+'</td></tr>').join('');
+  return '<div class="card"><h3>📄 '+r.label+' の決算（通信簿）</h3>'+
+    '<div class="grid3">'+
+    '<div><small>売上（うりあげ）</small><b class="num">'+r.rev.toFixed(1)+'億円</b><small>去年比 '+pc(r.yoyR)+'</small></div>'+
+    '<div><small>利益（りえき）</small><b class="num '+(r.profit>=0?'':'bad')+'">'+r.profit.toFixed(1)+'億円</b><small>去年比 '+pc(r.yoyP)+'</small></div>'+
+    '<div><small>配当（1株）</small><b class="num">'+r.div.toFixed(1)+'円</b><small>'+(r.div>0?'もらえた':'なし')+'</small></div>'+
+    '</div>'+
+    '<ol class="checks"><li>売上はふえた？ '+(r.yoyR!==null&&r.yoyR>=0?'→ はい！':'→ いいえ…')+'</li><li>利益はふえた？ '+(r.yoyP!==null&&r.yoyP>=0?'→ はい！':'→ いいえ…')+'</li><li>配当はある？ '+(r.div>0?'→ あるよ':'→ ないよ')+'</li></ol>'+
+    '<p class="judge">'+judge+'</p></div>'+
+    '<table class="past"><tr><th>期</th><th>売上</th><th>利益</th><th>去年比（利益）</th></tr>'+past+'</table>'+hint;
+}
+function tradeHtml(id){
+  const c=G.co[id],h=G.hold[id],n=UI.qty;
+  const cost=c.price*n,maxBuy=Math.floor(G.cash/c.price),offered=G.offers.includes(id);
+  const canBuy=offered&&!G.finished&&n>=1&&cost<=G.cash;
+  return '<div class="card trade">'+
+    '<div class="tradeHead"><b>何株にする？</b><span class="bigN num">'+n+'株</span></div>'+
+    '<div class="stepper">'+[-100,-10,-1,1,10,100].map(d=>'<button data-a="qty" data-d="'+d+'">'+(d>0?'+':'')+d+'</button>').join('')+'</div>'+
+    '<div class="btnrow2"><button data-a="qmax" data-k="buy">買える最大（'+maxBuy+'株）</button><button data-a="qmax" data-k="sell"'+(h?'':' disabled')+'>持っている全部（'+(h?h.n:0)+'株）</button></div>'+
+    '<div class="btnrow2"><button class="buy big" data-a="buy" data-id="'+id+'"'+(canBuy?'':' disabled')+'>買う（'+yen(cost)+'）</button><button class="sell big" data-a="sell" data-id="'+id+'"'+(h?'':' disabled')+'>売る（最大'+(h?Math.min(n,h.n):0)+'株）</button></div>'+
+    (offered?'':'<div class="small">※この会社は今月の6社に入っていないので、今は買えないよ。</div>')+
+    '<div class="small">のこり現金：'+yen(G.cash)+' ・ 手数料はかかりません</div>'+
+    '</div>';
+}
+function detailHtml(id){
+  const I=INFO[id],c=G.co[id],h=G.hold[id],fav=G.fav.includes(id),ch=chgPct(id);
+  const offered=G.offers.includes(id);
+  let holdTxt='<div class="small">まだ持っていません。</div>';
+  if(h){const pl=(c.price-h.avg)*h.n;holdTxt='<div class="holdBox">もっている数：<b class="num">'+h.n+'株</b>　1株の平均：<b class="num">'+yen(h.avg)+'</b>　評価額：<b class="num">'+yen(h.n*c.price)+'</b>　損益：<b class="num '+(pl>=0?'good':'bad')+'">'+sgnYen(pl)+'</b></div>';}
+  return '<div class="card detail">'+
+    '<div class="dhead"><span class="bigIco">'+I.icon+'</span><div class="grow"><h2>'+I.name+'</h2><div class="small">業種：'+I.sector+'</div></div>'+
+    '<button data-a="fav" data-id="'+id+'">'+(fav?'💖 お気に入り中':'🤍 お気に入りにする')+'</button><button data-a="unsel">✕ とじる</button></div>'+
+    '<p><b>🏢 何をしている会社？</b><br>'+I.what+'</p>'+
+    '<div class="priceRow"><span class="bigPrice num">'+yen(c.price)+'</span><span class="num '+(ch>=0?'good':'bad')+'">'+sgn(ch)+'%（前の月から）</span></div>'+
+    '<div class="small">株価（かぶか）＝1株のねだん。毎月、少しずつ動くよ。グラフは、左が古い、右が新しい株価。</div>'+
+    spark(c.hist)+
+    holdTxt+
+    (offered||h?tradeHtml(id):'<div class="card soft">この会社は今月の6社に入っていないので、今は買えないよ。来月の6社を待とう。</div>')+
+    '<h3>📄 決算（けっさん）＝会社の通信簿</h3>'+reportHtml(id)+
+    '<div class="card soft"><b>💡 チップのヒント</b><ul><li>株価が上がっていても、理由（決算・ニュース）を読んでから考えよう。</li><li>1つの会社に全部入れず、業種を分けると安心だよ。</li><li>株価が下がったときは、「一時的？　それとも会社の力が落ちた？」を考えよう。</li></ul></div>'+
+    '</div>';
+}
+function overviewHtml(){
+  const vals=G.hist.map(h=>h.total),t=total(G);
+  return '<div class="card"><h3>📊 総資産（そうしさん）のうつりかわり</h3>'+spark(vals)+
+    '<div class="small num">はじまり '+yen(START)+' → いま '+yen(t)+'（'+sgn((t/START-1)*100)+'%）</div></div>'+
+    '<div class="card soft"><b>🧭 はじめての人は、こう進めよう</b><ol><li>左の「今月の6社」から、気になる会社をタップ</li><li>「何をしている会社？」と「決算」を読む</li><li>数をえらんで「買う」。下の「次の月へ」で時間がすすむ</li></ol></div>';
+}
+function tipNow(){
+  if(!G)return 'こんにちは！ わたしはチップ。株のことを、いっしょに楽しく学ぼう。';
+  if(UI.tipMsg)return UI.tipMsg;
+  if(G.buys===0)return '気になる会社をタップしてみよう。「何をしている会社？」がわかるよ。まずは1株からでOK！';
+  if(G.month>0&&G.month%3===2)return 'もうすぐ決算の月！ 次の月に進むと、会社の通信簿（決算）が出るよ。';
+  if(G.sells===0&&Object.keys(G.hold).length)return '株価が上がっていたら、売ってもうけを確定させることもできるよ。急がなくても大丈夫。';
+  return '「次の月へ」でゲームがすすむよ。ニュースは「ニュース」タブにものこるよ。';
+}
+function helperHtml(){
+  return '<div class="card helper"><div>'+chipSvg(84)+'</div><div class="bubble">'+tipNow()+'</div></div>';
+}
+function bannerHtml(){
+  const b=G.banner;
+  if(!b||G.month-b.m>1)return '';
+  return '<div class="banner '+b.mood+'"><span class="bi">'+b.icon+'</span><div><b>'+b.title+'</b><div class="small">'+b.text+'</div></div></div>';
+}
+
+/* ========== 画面 ========== */
+function titleHtml(){
+  const cont=G&&!G.finished;
+  return '<div class="screen">'+
+    '<div class="topRight"><button data-a="theme">'+(SET.theme==='dark'?'☀️ 白い画面にする':'🌙 ダークにする')+'</button></div>'+
+    '<div class="hero">'+chipSvg(150)+'<h1 class="logo">カブラボ</h1><p class="catch">100万円の仮想のお金で、株を売り買いしてみよう！</p><p class="small">会社の決算やニュースを読んで、「どの会社をえらぶか」を考えるゲームだよ。</p></div>'+
+    '<div class="menu">'+
+    (cont?'<button class="primary big" data-a="continue">つづきから（'+G.years+'年コース・'+G.month+'か月め）</button>':'')+
+    '<button class="'+(cont?'':'primary ')+'big" data-a="newgame">'+(cont?'新しくはじめる':'はじめる')+'</button>'+
+    '<button data-a="tutorial">📘 あそびかた（チップが説明するよ）</button>'+
+    '<button data-a="glossary">📖 用語集</button>'+
+    (G?'<button data-a="delete-save">データをけす</button>':'')+
+    '</div><p class="small">※このゲームは練習用です。本物のお金は動きません。</p></div>';
+}
+function newGameHtml(){
+  const opts=[[1,'1年','12か月。はじめてならここから！'],[3,'3年','36か月。少し長く、いろいろな出来事を体験'],[10,'10年','120か月。大きな時代の波を、ゆっくり体験'],[20,'20年','240か月。ずっと長く、会社の成長をみまもる']];
+  return '<div class="screen"><div>'+chipSvg(90)+'</div><h2>何年のコースであそぶ？</h2><p class="small">どのコースも、スタートは100万円。途中でやめても、「つづきから」でいつでも再開できるよ。</p>'+
+    '<div class="years">'+opts.map(o=>'<button class="yearCard'+(UI.years===o[0]?' on':'')+'" data-a="years" data-y="'+o[0]+'"><b class="ybig">'+o[1]+'</b><div class="small">'+o[2]+'</div></button>').join('')+'</div>'+
+    '<div class="menu"><button class="primary big" data-a="begin">スタート！</button><button data-a="back-title">◀ もどる</button></div></div>';
+}
+function tutHtml(){
+  const p=TUT[UI.tut],lastP=UI.tut===TUT.length-1;
+  return '<div class="screen"><div class="card tutCard">'+
+    '<div>'+chipSvg(110)+'</div>'+
+    '<div class="small">'+(UI.tut+1)+' / '+TUT.length+'</div>'+
+    '<h2>'+p.h+'</h2><p class="tutBody">'+p.b+'</p>'+
+    '<div class="dots">'+TUT.map((_,i)=>'<i class="dot'+(i===UI.tut?' on':'')+'"></i>').join('')+'</div>'+
+    '<div class="btnrow2"><button data-a="tut-prev"'+(UI.tut===0?' disabled':'')+'>◀ 前へ</button><button class="primary" data-a="tut-next">'+(lastP?'はじめる！':'次へ ▶')+'</button></div>'+
+    '<button class="skip" data-a="tut-end">スキップ</button>'+
+    '</div></div>';
+}
+function resultHtml(){
+  const g=G,tot=total(g),pct=(tot/START-1)*100;
+  const deposit=Math.round(START*Math.pow(1.001,g.total/12));
+  const ids=Object.keys(g.co);
+  const bench=Math.round(START*ids.reduce((s,id)=>s+g.co[id].price/g.co[id].start,0)/ids.length);
+  const notes=[];
+  notes.push(g.maxSectors>=5?'いろいろな業種に分けて、分散がうまくできたね。':'業種を分けると、1つの会社が落ちたときのダメージを小さくできるよ（分散）。');
+  if(g.divTotal>0)notes.push('配当で'+yen(g.divTotal)+'もらえた。株価が動いても、もらえるお金は心強い味方！');
+  notes.push(tot>=bench?'「ぜんぶの会社に同じ金額を入れる」より、いい結果だったよ。':'「ぜんぶの会社に同じ金額を入れる」より下だった。どの会社をえらぶかは、決算を読む練習でよくなるよ。');
+  if(g.flags.pinch)notes.push('一度へった資産を、もとにもどせたのはすごいこと。ピンチのときに、あわてて売らなかったかな？');
+  if(g.buys===0)notes.push('今回は1回も買わなかったね。次は1株からためしてみよう！');
+  const badgeList=BADGES.filter(b=>g.badges.includes(b.id)).map(b=>'<span class="tag">'+b.icon+' '+b.name+'</span>').join('')||'<span class="small">まだないよ</span>';
+  const bestTxt=g.bestSell?(g.bestSell.name+'：'+sgnYen(g.bestSell.pl)):'まだ売ったことがないよ';
+  return '<div class="screen resultWrap">'+
+    '<div class="hero"><div>'+chipSvg(96)+'</div><h1 class="logo" style="font-size:2.2em">ゴール！</h1><p>'+g.years+'年のコースが、おわったよ。</p></div>'+
+    '<div class="card resultBig"><div class="small">さいごの総資産</div><div class="bigNum num">'+yen(tot)+'</div><div class="num '+(pct>=0?'good':'bad')+'">'+sgn(pct)+'%（はじめは100万円）</div></div>'+
+    '<div class="card" style="width:min(560px,92vw)"><h3>くらべてみよう</h3><table class="cmp">'+
+    '<tr><td>このゲームの結果</td><td class="num">'+yen(tot)+'</td></tr>'+
+    '<tr><td>銀行に預けていたら（年0.1%）</td><td class="num">'+yen(deposit)+'</td></tr>'+
+    '<tr><td>全部の会社に同じ金額を入れて、ほったらかしたら</td><td class="num">'+yen(bench)+'</td></tr></table></div>'+
+    '<div class="card" style="width:min(560px,92vw);text-align:left"><h3>ふりかえり</h3><ul>'+notes.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+
+    '<div class="small">最高の売買：'+bestTxt+' ・ 配当の合計：'+yen(g.divTotal)+' ・ 売買の回数：'+(g.buys+g.sells)+'回</div></div>'+
+    '<div class="card" style="width:min(560px,92vw)"><h3>バッジ</h3><div class="tags">'+badgeList+'</div></div>'+
+    '<div class="card soft" style="width:min(560px,92vw);text-align:left"><b>考えてみよう（声に出してもOK）</b><ol><li>いちばん「よかった」と思う決算は、どれだった？</li><li>もう一回やれるなら、どの会社をえらぶ？ なぜ？</li><li>株価が下がったとき、どうして下がったのか調べてみた？</li></ol></div>'+
+    '<div class="menu"><button class="primary big" data-a="replay">もう一回（同じ'+g.years+'年コース）</button><button data-a="newgame">年数をえらびなおす</button><button data-a="result-title">タイトルへ</button></div>'+
+    '</div>';
+}
+function gameHtml(){
+  const g=G,tot=total(g),diff=tot-g.lastTotal,yr=yearOf(g.month);
+  const tabs=[['market','今月の6社'],['hold','もちもの'],['fav','お気に入り'],['pool','会社プール'],['news','ニュース'],['badge','バッジ']];
+  const tabBtns=tabs.map(t=>'<button class="'+(UI.tab===t[0]?'on':'')+'" data-a="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+  let list='';
+  if(UI.tab==='market'){
+    list='<div class="small">1か月に出てくる会社は6社までだよ。</div><div class="list">'+G.offers.map(rowHtml).join('')+'</div>';
+  }else if(UI.tab==='hold'){
+    const ids=Object.keys(g.hold);
+    list=ids.length?'<div class="small">業種の数：'+heldSectors(g)+'（5つ以上で分散の達人！）</div><div class="list">'+ids.map(rowHtml).join('')+'</div>':'<div class="card soft">まだ株を持っていないよ。「今月の6社」から、えらんでみよう！</div>';
+  }else if(UI.tab==='fav'){
+    list=g.fav.length?'<div class="list">'+g.fav.map(rowHtml).join('')+'</div>':'<div class="card soft">まだお気に入りがないよ。会社の画面の「🤍 お気に入りにする」で登録できるよ。</div>';
+  }else if(UI.tab==='pool'){
+    const canSearch=g.reserve.length>0&&g.badges.length>=3&&g.month-g.lastSearch>=3;
+    list='<div class="small">プールの会社（'+g.pool.length+'社）。遊ぶたびに、顔ぶれがかわるよ。</div><div class="list">'+g.pool.map(rowHtml).join('')+'</div>'+
+      '<div class="card soft"><b>🔎 予備の会社：'+g.reserve.length+'社</b><div class="small">まだ出てきていない会社だよ。「新しい上場」のニュースで仲間入りするよ。</div>'+
+      (canSearch?'<div class="btnrow"><button class="primary" data-a="search">予備の会社をさがして、プールに入れる</button></div>':'<div class="small">さがすには、バッジを3つ集めて、3か月たつ必要があるよ（いまバッジ '+g.badges.length+'つ）</div>')+'</div>';
+  }else if(UI.tab==='news'){
+    const ns=g.news.slice().reverse().slice(0,120);
+    list='<div class="list">'+(ns.length?ns.map(n=>'<div class="news '+n.mood+'"><small>'+n.m+'か月め</small><div><b>'+n.icon+' '+n.title+'</b></div><div class="small">'+n.text+'</div></div>').join(''):'<div class="card soft">まだニュースはないよ。次の月へ進もう！</div>')+'</div>';
+  }else{
+    list='<div class="small">'+g.badges.length+' / '+BADGES.length+' こ ゲット</div><div class="badge-grid">'+BADGES.map(b=>{const ok=g.badges.includes(b.id);return '<div class="card bd'+(ok?'':' lock')+'"><div class="bi2">'+(ok?b.icon:'🔒')+'</div><b>'+(ok?b.name:'？？？')+'</b><div class="small">'+(ok?b.desc:'ひみつ')+'</div></div>';}).join('')+'</div>';
+  }
+  return '<div class="gw">'+
+    '<header class="top">'+
+      '<button data-a="home-ask">◀ タイトル</button>'+
+      '<div class="ttl">カブラボ</div>'+
+      '<span class="pill num">📅 '+(g.month===0?'はじまり':g.month+'か月め（'+yr+'年目）')+' ・ のこり'+(g.total-g.month)+'か月</span>'+
+      '<div class="grow"></div>'+
+      '<button data-a="glossary">📖 用語</button>'+
+      '<button data-a="theme">'+(SET.theme==='dark'?'☀️ 白い画面':'🌙 ダーク')+'</button>'+
+    '</header>'+
+    bannerHtml()+
+    '<main class="main">'+
+      '<section class="col"><nav class="tabs">'+tabBtns+'</nav>'+list+'</section>'+
+      '<section class="col">'+helperHtml()+(UI.sel&&INFO[UI.sel]?detailHtml(UI.sel):overviewHtml())+'</section>'+
+    '</main>'+
+    '<footer class="bar">'+
+      '<div class="stat"><small>現金</small><b class="num">'+yen(g.cash)+'</b></div>'+
+      '<div class="stat"><small>もっている株</small><b class="num">'+yen(tot-g.cash)+'</b></div>'+
+      '<div class="stat hi"><small>総資産</small><b class="num">'+yen(tot)+'</b><span class="num '+(diff>=0?'good':'bad')+'">前の月から '+sgnYen(diff)+'</span></div>'+
+      '<div class="stat"><small>配当の合計</small><b class="num">'+yen(g.divTotal)+'</b></div>'+
+      '<div class="grow"></div>'+
+      '<button data-a="skip3">3か月すすむ</button>'+
+      '<button data-a="skip12">1年すすむ</button>'+
+      '<button class="primary big" data-a="next">次の月へ ▶</button>'+
+    '</footer></div>';
+}
+
+function render(){
+  document.body.className=SET.theme;
+  if(UI.view==='game'&&!G)UI.view='title';
+  if(UI.view==='result'&&(!G||!G.finished))UI.view='title';
+  let h;
+  switch(UI.view){
+    case 'newgame':h=newGameHtml();break;
+    case 'tutorial':h=tutHtml();break;
+    case 'game':h=gameHtml();break;
+    case 'result':h=resultHtml();break;
+    default:h=titleHtml();
+  }
+  $('#app').innerHTML=rb(h);
+}
+function openModal(html){const m=$('#modal');m.innerHTML='<div class="sheet">'+rb(html)+'</div>';m.hidden=false;}
+function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';}
+function showSummary(list){
+  const items=list.map(n=>'<div class="news '+n.mood+'"><small>'+n.m+'か月め</small><div><b>'+n.icon+' '+n.title+'</b></div><div>'+n.text+'</div></div>').join('');
+  openModal('<h2>📰 '+G.month+'か月め のできごと</h2><p class="small">ニュースと決算は「ニュース」タブにも残るよ。</p>'+items+'<div class="btnrow"><button class="primary" data-a="modal-close">わかった！</button></div>');
+}
+function confirmBox(title,body,label,action){
+  UI.pending=action;
+  openModal('<h2>'+title+'</h2><p>'+body+'</p><div class="btnrow"><button data-a="modal-close">もどる</button><button class="primary" data-a="confirm-ok">'+label+'</button></div>');
+}
+function confirmAction(p){
+  if(p==='home')UI.view='title';
+  else if(p==='delete'){G=null;try{localStorage.removeItem(KEY_G);}catch(e){}UI.view='title';}
+  else if(p==='newgame')UI.view='newgame';
+}
+function openGlossary(){
+  openModal('<h2>📖 用語集</h2><p class="small">わからない言葉は、ここでいつでも見られるよ。</p>'+GLOSS.map(x=>'<div class="gl"><b>'+x.w+'</b><div>'+x.d+'</div></div>').join('')+'<div class="btnrow"><button class="primary" data-a="modal-close">とじる</button></div>');
+}
+let toastTimer=null;
+function showToast(msg){const t=$('#toast');t.innerHTML=rb(msg);t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;},3200);}
+function finishTut(){UI.view=UI.tutFrom==='game'?'game':'title';UI.tipMsg='';}
+
+/* ========== 操作 ========== */
+function act(a,d){
+  switch(a){
+    case 'theme':SET.theme=SET.theme==='dark'?'light':'dark';saveSet();break;
+    case 'newgame':
+      if(G&&!G.finished){confirmBox('新しくはじめる？','いまのゲームのデータは、新しいゲームをはじめると消えるよ。','はい、はじめる','newgame');return;}
+      UI.view='newgame';break;
+    case 'years':UI.years=Number(d.y);break;
+    case 'begin':G=newGame(UI.years);saveG();UI.view='tutorial';UI.tut=0;UI.tutFrom='game';UI.sel=null;UI.tab='market';UI.tipMsg='';break;
+    case 'continue':if(G){UI.view='game';UI.tipMsg='';}break;
+    case 'tutorial':UI.tutFrom='title';UI.tut=0;UI.view='tutorial';break;
+    case 'tut-prev':if(UI.tut>0)UI.tut--;break;
+    case 'tut-next':if(UI.tut<TUT.length-1){UI.tut++;}else{finishTut();}break;
+    case 'tut-end':finishTut();break;
+    case 'home-ask':confirmBox('タイトルにもどる？','いまのゲームは自動でほぞんされているよ。「つづきから」で、また遊べるから安心してね。','はい、もどる','home');return;
+    case 'back-title':UI.view='title';break;
+    case 'result-title':UI.view='title';break;
+    case 'delete-save':confirmBox('データをけす？','ほぞんしたゲームが、ぜんぶ消えるよ。もとにはもどせないよ。','けす','delete');return;
+    case 'confirm-ok':{const p=UI.pending;UI.pending=null;closeModal();confirmAction(p);break;}
+    case 'modal-close':closeModal();return;
+    case 'glossary':openGlossary();return;
+    case 'tab':UI.tab=d.t;break;
+    case 'sel':UI.sel=d.id;if(G){markSeen(d.id);checkBadges();saveG();}break;
+    case 'unsel':UI.sel=null;break;
+    case 'fav':if(G&&d.id){toggleFav(d.id);}break;
+    case 'qty':UI.qty=clamp(UI.qty+Number(d.d),1,999999);break;
+    case 'qmax':if(UI.sel&&G){const c=G.co[UI.sel],h=G.hold[UI.sel];UI.qty=d.k==='buy'?Math.max(1,Math.floor(G.cash/c.price)):Math.max(1,h?h.n:1);}break;
+    case 'buy':buy(d.id||UI.sel);return;
+    case 'sell':sell(d.id||UI.sel);return;
+    case 'next':advance(1);return;
+    case 'skip3':advance(3);return;
+    case 'skip12':advance(12);return;
+    case 'search':searchReserve();break;
+    case 'replay':UI.years=G?G.years:1;UI.view='newgame';break;
+    case 'delete':break;
+  }
+  render();
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal'){closeModal();return;}
+  const el=e.target.closest('[data-a]');
+  if(el)act(el.dataset.a,el.dataset);
+});
+render();
+</script>
+</body>
+</html>
