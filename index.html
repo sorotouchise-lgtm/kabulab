@@ -65,9 +65,11 @@ h3{font-size:1.1em}
 .banner.neutral{box-shadow:inset 4px 0 0 var(--warn)}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,38%) 1fr;gap:12px;padding:12px}
 .col{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.tabs button{white-space:nowrap;font-size:.95em;min-height:40px}
-.tabs button.on{background:var(--accent);color:var(--btntext);border-color:transparent;font-weight:700}
+/* メニュー（タブ）はボタンと別の見た目：背景なし・下線で今の場所を示す */
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);padding:0 2px}
+.tabs button{white-space:nowrap;font-size:.95em;min-height:44px;background:transparent;border:none;border-radius:10px 10px 0 0;color:var(--sub);font-weight:600;padding:.5em .85em;margin-bottom:-2px}
+.tabs button:hover{filter:none;color:var(--text)}
+.tabs button.on{background:transparent;color:var(--accent);border:none;border-bottom:3px solid var(--accent);font-weight:800}
 .list{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px}
 .row.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
@@ -732,7 +734,7 @@ function newsTopHtml(){
 }
 function gameHtml(){
   const g=G,tot=total(g),diff=tot-g.lastTotal,yr=yearOf(g.month);
-  const tabs=[['market','今月の6社'],['hold','もちもの'],['fav','お気に入り'],['pool','会社プール'],['news','ニュース'],['badge','バッジ']];
+  const tabs=[['market','🏷️ 今月の6社'],['hold','💼 もちもの'],['fav','💖 お気に入り'],['pool','🏢 会社プール'],['news','📰 ニュース'],['badge','🏅 バッジ']];
   const tabBtns=tabs.map(t=>'<button class="'+(UI.tab===t[0]?'on':'')+'" data-a="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
   let list='';
   if(UI.tab==='market'){
