@@ -121,7 +121,51 @@ h3{font-size:1.1em}
 .sheet{background:var(--panel);border:1px solid var(--accent);border-radius:18px;padding:20px;width:min(640px,100%);max-height:88vh;overflow:auto}
 .gl{border-bottom:1px solid var(--line);padding:8px 0}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);padding:10px 18px;border-radius:12px;z-index:30;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-@media (max-width:820px){.main{grid-template-columns:1fr}.col{overflow:visible}.gw{height:auto;min-height:100vh}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts button{white-space:nowrap}
+/* 横幅に合わせた配置：広い画面は2列、タブレットの縦・スマホは1列 */
+@media (max-width:900px){
+  .gw{height:auto;min-height:100dvh}
+  .main{grid-template-columns:1fr;padding:8px;gap:10px}
+  .col{overflow:visible}
+  .top{padding:6px 8px;gap:6px}
+  .ttl{font-size:.95em}
+  .pill{font-size:.85em;padding:3px 10px}
+  .banner{padding:6px 10px}
+  .bigPrice{font-size:1.8em}
+  .helper .chip,.helper svg{width:56px;height:56px}
+  .spark{height:100px}
+  .row{padding:8px 10px}
+  .grid3{grid-template-columns:1fr 1fr 1fr;font-size:.9em}
+  .stepper button{min-width:0;padding:.5em .2em}
+  .btnrow2{gap:6px}
+  .btnrow2 button{padding:.55em .4em}
+  .toast{bottom:170px;font-size:.9em}
+}
+@media (max-width:700px){
+  body{font-size:15px}
+  .logo{font-size:2.2em}
+  .years{grid-template-columns:1fr}
+  .menu{width:min(92vw,440px)}
+  .row .ico{font-size:1.4em;width:28px}
+  .bar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:8px 10px;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+  .bar .grow{display:none}
+  .bar .stat{min-width:0}
+  .bar .stat small{font-size:.75em}
+  .bar .stat b{font-size:1em}
+  .bar .stat.hi b{font-size:1.3em}
+  .bar .stat.hi{grid-column:1/-1}
+  .acts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px}
+  .acts button{min-height:46px;padding:.4em .3em;font-size:.9em;min-width:0}
+  .acts button.big{font-size:1em}
+  .stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+  .stepper button{min-height:40px;font-size:.9em}
+  .tabs button{font-size:.85em;padding:.3em .6em;min-height:36px}
+  .helper{align-items:flex-start}
+  .bubble{font-size:.9em}
+  .top .pill{order:5;width:100%;text-align:center}
+  .top .grow{display:none}
+}
 </style>
 </head>
 <body class="dark">
@@ -679,9 +723,9 @@ function gameHtml(){
       '<div class="stat hi"><small>総資産</small><b class="num">'+yen(tot)+'</b><span class="num '+(diff>=0?'good':'bad')+'">前の月から '+sgnYen(diff)+'</span></div>'+
       '<div class="stat"><small>配当の合計</small><b class="num">'+yen(g.divTotal)+'</b></div>'+
       '<div class="grow"></div>'+
-      '<button data-a="skip3">3か月すすむ</button>'+
+      '<div class="acts"><button data-a="skip3">3か月すすむ</button>'+
       '<button data-a="skip12">1年すすむ</button>'+
-      '<button class="primary big" data-a="next">次の月へ ▶</button>'+
+      '<button class="primary big" data-a="next">次の月へ ▶</button></div>'+
     '</footer></div>';
 }
 
