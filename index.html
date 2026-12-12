@@ -10,7 +10,7 @@
 body.dark{--bg:#080d1b;--panel:#101a2f;--panel2:#172440;--line:#2a3d66;--text:#e9f1ff;--sub:#9db3dc;--accent:#36e4ff;--accent2:#b8ff5e;--good:#3cf0a2;--bad:#ff5d7d;--warn:#ffcb4d;--chip:#0c2246;--btn:#36e4ff;--btntext:#04111f;--grid:rgba(54,228,255,.07)}
 body.light{--bg:#f1f5fc;--panel:#ffffff;--panel2:#eaf1fb;--line:#cfdbee;--text:#13203c;--sub:#55688e;--accent:#0863f0;--accent2:#00a57c;--good:#07935a;--bad:#d1304a;--warn:#b57500;--chip:#e5eeff;--btn:#0863f0;--btntext:#ffffff;--grid:rgba(8,99,240,.06)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;max-width:100%;overflow-x:hidden}
 body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP",system-ui,sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:36px 36px}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.55em 1em;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -126,8 +126,9 @@ h3{font-size:1.1em}
 /* 横幅に合わせた配置：広い画面は2列、タブレットの縦・スマホは1列 */
 @media (max-width:900px){
   .gw{height:auto;min-height:100dvh}
-  .main{grid-template-columns:1fr;padding:8px;gap:10px}
-  .col{overflow:visible}
+  .main{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}
+  .col{overflow:visible;min-width:0;max-width:100%}
+  .gw,.main,.col,.card{max-width:100%}
   .top{padding:6px 8px;gap:6px}
   .ttl{font-size:.95em}
   .pill{font-size:.85em;padding:3px 10px}
@@ -163,7 +164,8 @@ h3{font-size:1.1em}
   .acts button.big{font-size:1em}
   .stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
   .stepper button{min-height:40px;font-size:.9em}
-  .tabs button{font-size:.85em;padding:.3em .6em;min-height:36px}
+  .tabs{flex-wrap:wrap;overflow:visible}
+  .tabs button{font-size:.85em;padding:.3em .6em;min-height:36px;white-space:normal}
   .helper{align-items:flex-start}
   .bubble{font-size:.9em}
   .top .pill{order:5;width:100%;text-align:center}
