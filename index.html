@@ -65,8 +65,11 @@ h3{font-size:1.1em}
 .banner.neutral{box-shadow:inset 4px 0 0 var(--warn)}
 .main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,38%) 1fr;gap:12px;padding:12px}
 .col{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px}
+.col>*{flex-shrink:0}
+.newsTop{max-height:34vh;overflow-y:auto}
+.newsTop[open]{max-height:34vh}
 /* メニュー（タブ）はボタンと別の見た目：背景なし・下線で今の場所を示す */
-.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);padding:0 2px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);padding:4px 12px 0;background:var(--panel)}
 .tabs button{white-space:nowrap;font-size:.95em;min-height:44px;background:transparent;border:none;border-radius:10px 10px 0 0;color:var(--sub);font-weight:600;padding:.5em .85em;margin-bottom:-2px}
 .tabs button:hover{filter:none;color:var(--text)}
 .tabs button.on{background:transparent;color:var(--accent);border:none;border-bottom:3px solid var(--accent);font-weight:800}
@@ -122,7 +125,9 @@ h3{font-size:1.1em}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .sheet{background:var(--panel);border:1px solid var(--accent);border-radius:18px;padding:20px;width:min(640px,100%);max-height:88vh;overflow:auto}
 .gl{border-bottom:1px solid var(--line);padding:8px 0}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);padding:10px 18px;border-radius:12px;z-index:30;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:var(--panel);border:2px solid var(--accent);padding:14px 22px;border-radius:16px;z-index:30;max-width:88vw;width:max-content;font-size:1.15em;font-weight:700;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.45);pointer-events:none}
+.toast.good{border-color:var(--good)}
+.toast.bad{border-color:var(--bad)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .acts button{white-space:nowrap}
 /* 横幅に合わせた配置：広い画面は2列、タブレットの縦・スマホは1列 */
@@ -143,7 +148,7 @@ h3{font-size:1.1em}
   .stepper button{min-width:0;padding:.5em .2em}
   .btnrow2{gap:6px}
   .btnrow2 button{padding:.55em .4em}
-  .toast{bottom:170px;font-size:.9em}
+  .toast{font-size:1em;padding:12px 16px}
 }
 @media (max-width:700px){
   body{font-size:15px}
@@ -497,6 +502,7 @@ function buy(id){
   G.buys+=1;
   UI.tipMsg=INFO[id].name+'を'+n+'株買ったよ！ 値動きをみまもってみよう。';
   checkBadges();saveG();render();
+  showToast('🛒 '+INFO[id].name+'を'+n+'株、'+yen(cost)+'で買いました！','good',2600);
 }
 function sell(id){
   if(!G||!id)return;
@@ -508,6 +514,7 @@ function sell(id){
   if(h.n<=0)delete G.hold[id];
   UI.tipMsg=INFO[id].name+'を'+n+'株売ったよ。'+(pl>=0?'もうけ '+yen(pl)+'！':'損 '+yen(-pl)+'…。次にいかそう。');
   checkBadges();saveG();render();
+  showToast('💴 '+INFO[id].name+'を'+n+'株、'+yen(got)+'で売りました！<br>'+(pl>=0?'もうけ '+sgnYen(pl):'損 '+yen(pl)),pl>=0?'good':'bad',2600);
 }
 function toggleFav(id){
   const i=G.fav.indexOf(id);
@@ -764,9 +771,10 @@ function gameHtml(){
       '<button data-a="glossary">📖 用語</button>'+
       '<button data-a="theme">'+(SET.theme==='dark'?'☀️ 白い画面':'🌙 ダーク')+'</button>'+
     '</header>'+
+    '<nav class="tabs">'+tabBtns+'</nav>'+
     bannerHtml()+
     '<main class="main">'+
-      '<section class="col">'+newsTopHtml()+'<nav class="tabs">'+tabBtns+'</nav>'+list+'</section>'+
+      '<section class="col">'+newsTopHtml()+list+'</section>'+
       '<section class="col">'+helperHtml()+(UI.sel&&INFO[UI.sel]?detailHtml(UI.sel):overviewHtml())+'</section>'+
     '</main>'+
     '<footer class="bar">'+
@@ -814,7 +822,7 @@ function openGlossary(){
   openModal('<h2>📖 用語集</h2><p class="small">わからない言葉は、ここでいつでも見られるよ。</p>'+GLOSS.map(x=>'<div class="gl"><b>'+x.w+'</b><div>'+x.d+'</div></div>').join('')+'<div class="btnrow"><button class="primary" data-a="modal-close">とじる</button></div>');
 }
 let toastTimer=null;
-function showToast(msg){const t=$('#toast');t.innerHTML=rb(msg);t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;},3200);}
+function showToast(msg,kind,ms){const t=$('#toast');t.className='toast'+(kind?' '+kind:'');t.innerHTML=rb(msg);t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;},ms||3000);}
 function finishTut(){UI.view=UI.tutFrom==='game'?'game':'title';UI.tipMsg='';}
 
 /* ========== 操作 ========== */
